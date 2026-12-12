@@ -211,12 +211,13 @@ A refused request places nothing and charges nothing. None of these is fixed by 
 | The account is in good standing and has completed business verification | `403 account_suspended`, `403 account_not_verified` |
 | `to` is not on your do-not-call list or the platform suppression list | `422 dnc_blocked`. Cannot be overridden. |
 | The destination class is enabled. Premium-rate numbers (900, 976), satellite ranges and Caribbean `+1` area codes such as 809, 242 and 876 are off by default. | `403 destination_not_enabled`. Support can enable a range. |
+| From January 12, 2027: a number outside the US and Canada has a listed rate | `403 destination_not_enabled` |
 | No address on the call points at a service CallNode identifies as fraud tooling | `403 policy_blocked` |
 | The same number has not been tried 25 times this week (Monday to Sunday UTC, refused attempts included) | `429 redial_cap`, with `retryAt` in the body. Test keys are not counted. |
 | `from` is verified as a caller ID (live calls to phone numbers) | `403 caller_id_not_verified`. Verify the number once in the dashboard: Numbers, open the number, Caller ID card. It is automatic and takes about a minute. |
 | Calling hours at the called party | `403 tcpa_window_violation`. See the next section. |
 | Calls in progress are under the concurrency cap (default 10, counted across the account) | `409 concurrency_limit_reached` with `Retry-After: 5`. Try again when a call has ended. |
-| The wallet holds the $0.10 pre-authorisation floor | `402 insufficient_balance` |
+| The wallet holds the $0.10 pre-authorisation floor (from January 12, 2027, for a number outside the US and Canada: the hold plus one minute at its rate) | `402 insufficient_balance` |
 | Every address (`webhookUrl`, `statusWebhookUrl`, the realtime host, a SIP host) is public | `400 blocked_destination` |
 
 The per-key request limit is 60 a minute by default: `429 rate_limit_exceeded` with a `Retry-After` header in seconds. A verified account can raise the concurrency cap of a key to 25 on the API Keys page of the dashboard. Higher limits are set by support.
@@ -299,5 +300,6 @@ A call can go to your own SIP endpoint instead of the phone network. The three f
 - `"srtp": true` encrypts the audio and is accepted only on a TLS destination (`;transport=tls`, or a trunk reached over TLS). Anywhere else it answers `400 invalid_request`. An endpoint that cannot answer SRTP refuses the call, which ends as `failed` with `endpoint_rejected`. There is no fallback to unencrypted audio.
 - Business verification applies to every form. Do-not-call lists and calling hours apply whenever `to` is E.164, including through a trunk.
 - SIP destinations are billed at the plan's SIP egress rate and do not draw included minutes.
+- From January 12, 2027, calls to numbers outside the US and Canada (Caribbean and Atlantic `+1` numbers included) are billed at the destination's per-minute rate, never less than the plan rate, and do not draw included minutes. Until then they bill at the plan rate like any other call. Each country's rates: https://callnode.io/pricing#wholesale-coverage. The call is hung up when the minutes the balance covered at the start are used.
 - A failed SIP call ends with `busy`, `no_answer`, `invalid_destination`, `endpoint_unreachable` or `endpoint_rejected`. The `call.failed` event then also carries the raw cause as `sipCause`. There is no fallback to the phone network.
 - Other answers: `400 invalid_sip_uri`, `400 sip_egress_disabled`, `404 trunk_not_found`, `403 trunk_disabled`, `409 trunk_not_registered`.

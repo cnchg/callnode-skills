@@ -98,7 +98,7 @@ Sending the same request again at once does not help. Most of these need the acc
 | `403` | `caller_id_not_verified` | No | `from` is not verified as a caller ID, so the call was not placed. The owner verifies it once in the dashboard: Numbers, open the number, Caller ID card. Test keys are not held to this. |
 | `403` | `account_not_verified` | No | The account has not completed business verification, so outbound calling is off. The owner submits it in the dashboard under Compliance. |
 | `403` | `tcpa_window_violation` | No | It is outside 8 AM to 9 PM for the called party. Call later. The alternatives (`tcpaOverride` with a reason, or the Phone Book) are the owner's decision. See [calls.md](calls.md#calling-hours-and-the-phone-book). |
-| `403` | `destination_not_enabled` | No | The number is in a destination class that is off on this account (premium rate, high-cost international). The owner asks support to enable the range. |
+| `403` | `destination_not_enabled` | No | The number is in a destination class that is off on this account (premium rate, high-cost international). The owner asks support to enable the range. From January 12, 2027, also returned for a number outside the US and Canada that has no listed rate: it cannot be called. |
 | `422` | `dnc_blocked` | No | The number is on the account's do-not-call list or the platform suppression list. Cannot be overridden. |
 | `429` | `redial_cap` | After `retryAt` | The account already tried this number 25 times this week (Monday to Sunday UTC, refused attempts included). `retryAt` in the body is the reset, Monday 00:00 UTC. |
 
@@ -106,7 +106,7 @@ Sending the same request again at once does not help. Most of these need the acc
 
 | HTTP | `error` | Retry | Meaning and what to do |
 | --- | --- | --- | --- |
-| `402` | `insufficient_balance` | No | The wallet is below the $0.10 pre-authorisation floor. The owner adds funds. |
+| `402` | `insufficient_balance` | No | The wallet is below the $0.10 pre-authorisation floor, or, from January 12, 2027, for a call to a number outside the US and Canada, below the hold plus one minute at the destination's rate (the message gives the amount). The owner adds funds. |
 | `402` | `agent_unfunded` | No | The call asked for the CallNode voice agent and the wallet is below what that call needs to start. `message` gives both amounts. |
 | `409` | `concurrency_limit_reached` | Yes | The account has as many calls in progress as the key's cap. `Retry-After: 5`. Try again when a call has ended. |
 
