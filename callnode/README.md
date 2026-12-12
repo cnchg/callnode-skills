@@ -113,3 +113,7 @@ Covered: authentication, outbound calls, the conversational webhook, status webh
 Not covered in depth: SIP trunking, the MCP server, call records, fax and email. `SKILL.md` links to the docs page for each.
 
 Checked against the CallNode docs on 2026-12-11.
+
+## License
+
+MIT, see `LICENSE`. The license covers this skill (its text and scripts), not the CallNode service, which is governed by the CallNode terms.

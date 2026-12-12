@@ -54,3 +54,7 @@ No git? Download `callnode-skill.zip` from [callnode.io/docs/skills](https://cal
 The content comes from the CallNode docs at [callnode.io/docs](https://callnode.io/docs), and each reference file names the page it is built from. When this skill and the docs disagree, the docs win.
 
 Questions about the API: support@callnode.io.
+
+## License
+
+MIT, see [LICENSE](LICENSE). It covers this skill (its text and scripts), not the CallNode service, which is governed by the CallNode terms.
