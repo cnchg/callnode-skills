@@ -48,7 +48,7 @@ The calls API sends `retryable` on every error. The messages and numbers APIs se
 | HTTP | `error` | Retry | Meaning and what to do |
 | --- | --- | --- | --- |
 | `401` | `missing_credentials` | No | `X-Api-Key`, `X-Timestamp` or `X-Signature` is missing. Send all three. |
-| `401` | `invalid_signature` | No | The signature does not match, or the key is unknown. Sign the exact bytes that are sent. Checklist in [authentication.md](authentication.md#mistakes-that-produce-invalid_signature). |
+| `401` | `invalid_signature` | No | The signature does not match, or the key is unknown. Sign the exact bytes that are sent, with the API secret. The `message` says when the API key was used instead (whole, or without its `cn_live_` / `cn_test_` prefix). Checklist in [authentication.md](authentication.md#mistakes-that-produce-invalid_signature). |
 | `401` | `clock_skew` | Yes | The timestamp is more than 300 seconds off. Sign again using the `X-Server-Time` response header, then fix the clock. |
 | `401` | `api_key_revoked` | No | The key was revoked in the dashboard. Use another key. |
 | `403` | `scope_denied` | No | The key lacks the scope the endpoint needs. The calls API uses `outbound:call` (place, end, transfer) and `outbound:read` (read, list). Use a key that has it. |

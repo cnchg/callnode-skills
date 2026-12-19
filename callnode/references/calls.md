@@ -91,7 +91,7 @@ Pick one per call.
 | --- | --- |
 | `webhookUrl` (or nothing, with a webhook stored on the `from` number) | CallNode POSTs each turn to that URL. See [conversational-webhook.md](conversational-webhook.md). |
 | `realtime` (or nothing, with a realtime URL stored on the `from` number) | CallNode opens a WebSocket to your server. The webhook stays as the fallback. See [realtime.md](realtime.md). |
-| `agent` | The CallNode voice agent follows `agent.instructions`. It introduces itself as an AI assistant calling on behalf of your business. The summary and transcript are stored with the call. |
+| `agent` | The CallNode voice agent follows `agent.instructions`. It introduces itself as an AI assistant calling on behalf of your business and says the call is transcribed. The summary and transcript are stored with the call. |
 
 The voice agent is billed per started minute on top of the call itself (rates: https://callnode.io/pricing). The wallet must cover at least one minute, or the answer is `402 agent_unfunded`. If the agent cannot start, the answer is `503 agent_unavailable`.
 

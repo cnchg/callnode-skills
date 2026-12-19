@@ -195,13 +195,19 @@ Status webhooks are another matter: verify them with the secret of the key that 
 | HTTP | `error` | Meaning | What to do |
 | --- | --- | --- | --- |
 | `401` | `missing_credentials` | One of `X-Api-Key`, `X-Timestamp`, `X-Signature` is absent. | Send all three. |
-| `401` | `invalid_signature` | The signature does not match, or the key is unknown. | Check the list below. |
+| `401` | `invalid_signature` | The signature does not match, or the key is unknown. | Read `message`, then check the list below. |
 | `401` | `clock_skew` | Timestamp outside 300 seconds. | Sign again with `X-Server-Time`. |
 | `401` | `api_key_revoked` | The key was revoked in the dashboard. | Use another key. |
 | `403` | `account_suspended` | The account is suspended. | The account owner contacts support. Do not retry. |
 | `403` | `scope_denied` | The key lacks the scope the endpoint needs (for example `outbound:call`). | Use a key with that scope. |
 
 ## Mistakes that produce invalid_signature
+
+Read the response's `message` first:
+
+- `Unknown API key`: the key itself was not recognised. Check `X-Api-Key`.
+- `HMAC mismatch: this request was signed with your API key. Sign it with your API secret ...`: the API key was used as the signing secret. The same message with `without its cn_live_ prefix` (or `cn_test_`) means the key minus its prefix was used. Sign with the API secret.
+- `HMAC mismatch` and nothing more: go through this list.
 
 1. Signing one serialisation and sending another. Build the body string once and use that same variable for both. Passing an object to the HTTP client lets the client serialise it again.
 2. Leaving out the newline, or adding the method or the path to the signed string.
@@ -211,4 +217,4 @@ Status webhooks are another matter: verify them with the secret of the key that 
 6. Signing `{}` or `null` for a GET. A request without a body signs an empty body.
 7. A proxy, a framework or `curl -d @file` changing the body after it was signed.
 8. Sending a JSON body without `Content-Type: application/json`.
-9. The secret of another key, or the key in place of the secret.
+9. The API key in place of the secret, whole or without its prefix (the `message` says so), or the secret of another key.
