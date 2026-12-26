@@ -114,7 +114,7 @@ Fields, call states, cancel, transfer, turn-taking and SIP destinations: [refere
 
 ### Answer the voice webhook
 
-CallNode POSTs JSON when the call connects (`event.type` is `call_started`) and then once per turn (`user_speech` with `transcript`, or `user_dtmf` with `dtmf`). Answer with a bare JSON object:
+CallNode POSTs JSON when the call connects (`event.type` is `call_started`) and then once per turn (`user_speech` with `transcript`, or `user_dtmf` with `dtmf`). `transfer_failed` tells you that a transfer you asked for did not go through; its `transcript` says so in words. Answer with a bare JSON object:
 
 ```json
 { "replyText": "Thanks for calling. How can I help?" }

@@ -116,12 +116,43 @@ Sent when the caller has entered digits on the keypad. The digits are in `dtmf`.
 }
 ```
 
+### transfer_failed
+
+Sent once when a transfer your webhook asked for did not go through and your agent has the caller again.
+
+```json
+{
+  "callId": "cn-ob-11111111-2222-4333-8444-555555555555",
+  "event": { "type": "transfer_failed" },
+  "failedTransfer": { "to": "+12025550167", "reason": "no_answer" },
+  "transcript": "[Nobody picked up where you sent them. The person you called is back on the line with you. Tell them, and offer to take a message or help another way.]",
+  "question": "[Nobody picked up where you sent them. The person you called is back on the line with you. Tell them, and offer to take a message or help another way.]",
+  "overrideConfig": { "sessionId": "call:cn-ob-11111111-2222-4333-8444-555555555555" },
+  "conversationHistory": [
+    { "role": "user", "content": "Can I talk to somebody in sales?", "timestamp": 1780173401200 },
+    { "role": "assistant", "content": "Connecting you to a specialist now.", "timestamp": 1780173403900 }
+  ],
+  "meta": {
+    "from": "+12025550145",
+    "to": "+12025550123",
+    "callId": "cn-ob-11111111-2222-4333-8444-555555555555"
+  },
+  "metadata": { "leadId": "lead_123" }
+}
+```
+
+- `failedTransfer.reason` is `no_answer`, `busy`, `declined`, `unreachable`, or the check that refused the transfer before anything was dialled (for example `destination_not_allowlisted` or `policy_blocked`).
+- `transcript` and `question` say the same in words, in brackets because nobody on the line said it. An agent that reads only the words needs no change.
+- Answer it like any other turn: speak, end the call after a closing line, or transfer the caller to somebody else. With nothing to say, answer `{}`: nothing is spoken, and the next thing the caller says arrives as a normal turn.
+- When three transfers in a row have failed and the caller has said nothing in between, a transfer in the answer is not placed. Its words are still spoken.
+- Not sent when the caller hangs up while the transfer rings, or when the transfer was asked for through `POST /api/v1/calls/:callId/transfer`. A realtime agent gets the `transfer.failed` frame instead (see [realtime.md](realtime.md)).
+
 ## Fields on every request
 
 | Field | What it is |
 | --- | --- |
 | `callId` | The call. Use it to tie requests to a call record and to your own logs. |
-| `event.type` | `call_started`, `user_speech` or `user_dtmf`. |
+| `event.type` | `call_started`, `user_speech`, `user_dtmf` or `transfer_failed`. |
 | `meta` | `from`, `to` and `callId` of the call. |
 | `question` | The same words as `transcript`, or an instruction to greet on `call_started`. It exists for agent platforms that read a single text input. Your own code can ignore it. |
 | `overrideConfig.sessionId` | Always `call:<callId>`. It is CallNode's field, not yours. If your endpoint has a session id of its own, read it from your own parameter. |
@@ -201,7 +232,8 @@ Transfer after a hand-off line:
 }
 ```
 
-- The transfer runs through the same checks as placing a call. A blocked transfer leaves the caller with your agent. So does one that is busy, declined or not answered: it rings for about 45 seconds at most, then the next thing the caller says arrives as a normal turn. No event tells the webhook that the transfer failed.
+- The transfer runs through the same checks as placing a call. A blocked transfer leaves the caller with your agent. So does one that is busy, declined or not answered: it rings for about 45 seconds at most, then your webhook gets a [`transfer_failed`](#transfer_failed) request with the reason.
+- A transfer needs no words. An answer with only `transfer` and `transferDestination` is complete, and the transfer starts at once.
 - A `sip:` destination must be a public host. It is checked when the transfer is placed. If it points at a private address or does not resolve, the transfer is not placed and the caller stays with your agent. A SIP redirect (a `3xx` answer) is not followed.
 - A SIP transfer leg is billed at the plan's SIP egress rate and has no fallback to the phone network. The endpoint must accept traffic from `198.27.122.194` and `192.95.44.47`.
 - A number that delivers its calls straight to a SIP address never runs this webhook. Move such a caller with `POST /api/v1/calls/:callId/transfer` (see [calls.md](calls.md#transfer-a-live-call)).
@@ -306,7 +338,7 @@ In this example the greeting request was answered `401`, so it was not tried aga
 | `attempts` | Attempts made, over all requests. |
 | `truncated` | `true` when `entries` does not hold every attempt. A call keeps its first 200, and entries are removed after 90 days. |
 | `entries[].at` | When the attempt was sent (UTC). |
-| `entries[].event` | `call_started`, `user_speech` or `user_dtmf`. |
+| `entries[].event` | `call_started`, `user_speech` or `user_dtmf`. A `transfer_failed` request is listed as `other`. |
 | `entries[].request` | The number of the request on this call, from 1. The attempts of one request share it. |
 | `entries[].attempt` | 1, 2 or 3. |
 | `entries[].result` | See the next table. |
@@ -321,7 +353,7 @@ In this example the greeting request was answered `401`, so it was not tried aga
 | `http_error` | The endpoint answered outside 200 to 299. | Read `status` and `responseExcerpt`. |
 | `timeout` | No complete answer arrived in time. | Answer faster. For calls to a number, `voice.webhookTimeout` can be raised. |
 | `connection_failed` | The host name did not resolve, the connection was refused or reset, or the TLS handshake failed. | Check DNS, the certificate and the firewall. |
-| `invalid_response` | A 2xx answer that could not be used: an empty body, a body that is not JSON, an audio address that is not `http(s)`, or neither audio nor `replyText`. | Return a bare JSON object with `replyText` or `publicAudioUrl`. |
+| `invalid_response` | A 2xx answer that could not be used: an empty body, a body that is not JSON, an audio address that is not `http(s)`, or neither audio nor `replyText` (an answer that is only a transfer is fine). | Return a bare JSON object with `replyText` or `publicAudioUrl`. |
 | `address_refused` | The webhook address, or the audio address in the answer, is not a public `http(s)` address. Not tried again. | Use a public address. |
 | `reply_not_played` | The answer was usable, but its audio could not be fetched or prepared, or the call ended first. | Check that the audio URL is reachable and is MP3 or WAV. |
 
