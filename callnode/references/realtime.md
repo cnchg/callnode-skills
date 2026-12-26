@@ -126,7 +126,7 @@ A `say` frame is rendered by CallNode in the voice chosen on the number and play
 
 ## Billing
 
-The call itself is billed as usual. Realtime mode adds a charge per started minute of socket time, taken from the wallet and never from included minutes. The rate is `realtimePerMinuteRate` on `GET /api/plans`, and it covers the speech rendered for `say` frames: there is no charge per character. A call that fell back to the webhook before the socket connected pays nothing extra. When the other side answers a transfer, this time stops counting although the socket stays open; it counts again only if your agent gets the caller back. While the transfer rings, it still counts. With Premium Voice chosen on the number, the rate is `realtimePremiumPerMinuteRate`, applied only when every `say` on the call was rendered by the Premium voice set.
+The call itself is billed as usual. Realtime mode adds a charge per started minute of socket time, taken from the wallet and never from included minutes. The rate is `realtimePerMinuteRate` on `GET /api/plans`, and it covers the speech rendered for `say` frames: there is no charge per character. A call your realtime agent takes, incoming or outgoing, needs a balance of at least $0.10, also while included minutes are left. A call that fell back to the webhook before the socket connected pays nothing extra. When the other side answers a transfer, this time stops counting although the socket stays open; it counts again only if your agent gets the caller back. While the transfer rings, it still counts. With Premium Voice chosen on the number, the rate is `realtimePremiumPerMinuteRate`, applied only when every `say` on the call was rendered by the Premium voice set.
 
 ## A minimal server
 

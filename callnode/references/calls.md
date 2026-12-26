@@ -217,7 +217,7 @@ A refused request places nothing and charges nothing. None of these is fixed by 
 | `from` is verified as a caller ID (live calls to phone numbers) | `403 caller_id_not_verified`. Verify the number once in the dashboard: Numbers, open the number, Caller ID card. It is automatic and takes about a minute. |
 | Calling hours at the called party | `403 tcpa_window_violation`. See the next section. |
 | Calls in progress are under the concurrency cap (default 10, counted across the account) | `409 concurrency_limit_reached` with `Retry-After: 5`. Try again when a call has ended. |
-| The wallet holds the $0.10 pre-authorisation floor (from January 12, 2027, for a number outside the US and Canada: the hold plus one minute at its rate) | `402 insufficient_balance` |
+| The wallet holds the $0.10 pre-authorisation floor (from January 12, 2027, for a number outside the US and Canada: the hold plus one minute at its rate). A call with a realtime agent needs $0.10 of balance also while included minutes are left. | `402 insufficient_balance` |
 | Every address (`webhookUrl`, `statusWebhookUrl`, the realtime host, a SIP host) is public | `400 blocked_destination` |
 
 The per-key request limit is 60 a minute by default: `429 rate_limit_exceeded` with a `Retry-After` header in seconds. A verified account can raise the concurrency cap of a key to 25 on the API Keys page of the dashboard. Higher limits are set by support.

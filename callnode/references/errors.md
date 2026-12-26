@@ -106,7 +106,7 @@ Sending the same request again at once does not help. Most of these need the acc
 
 | HTTP | `error` | Retry | Meaning and what to do |
 | --- | --- | --- | --- |
-| `402` | `insufficient_balance` | No | The wallet is below the $0.10 pre-authorisation floor, or, from January 12, 2027, for a call to a number outside the US and Canada, below the hold plus one minute at the destination's rate (the message gives the amount). The owner adds funds. |
+| `402` | `insufficient_balance` | No | The wallet is below the $0.10 pre-authorisation floor, or, from January 12, 2027, for a call to a number outside the US and Canada, below the hold plus one minute at the destination's rate (the message gives the amount). A call with a realtime agent needs $0.10 of balance also while included minutes are left. The owner adds funds. |
 | `402` | `agent_unfunded` | No | The call asked for the CallNode voice agent and the wallet is below what that call needs to start. `message` gives both amounts. |
 | `409` | `concurrency_limit_reached` | Yes | The account has as many calls in progress as the key's cap. `Retry-After: 5`. Try again when a call has ended. |
 
