@@ -186,7 +186,7 @@ Answer, `202 Accepted`:
 - The caller is moved, and whatever they were connected to is hung up.
 - The endpoint acts on calls to your numbers. On a call you placed through the API, transfer from inside the conversation instead: answer `transfer: true` from the webhook, or send a `transfer` frame in realtime mode.
 - `202` means accepted, not connected. The caller is bridged right after.
-- A transfer dials a new leg for the account, so it passes the same checks as placing a call: business verification, do-not-call lists and destination classes. If a check blocks it, the caller goes back to the agent instead of being hung up on.
+- A transfer dials a new leg for the account, so it passes the same checks as placing a call: business verification, do-not-call lists and destination classes. If a check blocks it, the caller goes back to the agent instead of being hung up on. The same happens when the destination is busy, declines or does not answer within about 45 seconds.
 - The transferred leg gets its own call record and is billed.
 - A webhook agent can also transfer from inside the conversation by answering `transfer: true`. See [conversational-webhook.md](conversational-webhook.md).
 

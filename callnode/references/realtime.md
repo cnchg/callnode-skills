@@ -70,7 +70,8 @@ CallNode connects once per call with these request headers:
 | `say.done` | `id`, `durationMs`, `at` | The speech of a streamed `say` is complete. `durationMs` is the real length. Use this frame, not the estimate, to know the caller heard the whole sentence. |
 | `playback.started` | `at`, `queued` | Your first audio of the call was queued. It starts within about half a second. |
 | `playback.interrupted` | `text`, `at` | The caller spoke or pressed a key while your audio was playing or queued. CallNode stopped it and dropped the rest of the queue. |
-| `transfer.pending` | `to`, `at` | Your transfer was accepted for dialling. The transfer checks still run. A blocked transfer returns the caller to you. |
+| `transfer.pending` | `to`, `at` | Your transfer was accepted for dialling. The transfer checks still run. Until the transfer is decided, what the caller says is not sent to you as a `turn`. Keep the socket open: the caller may come back to you. |
+| `transfer.failed` | `to`, `reason`, `at` | Your transfer did not go through and you have the caller again. `reason` is `no_answer`, `busy`, `declined`, `unreachable`, or the check that refused it before anything was dialled (such as `destination_not_allowlisted`, `policy_blocked` or `private_address`). Audio and `say` frames you sent while the transfer was pending are dropped, so tell the caller what happens next. |
 | `error` | `code`, `message`, `id` | Something you sent was invalid or failed. `id` names the `say` it refers to. Codes: `unknown_frame`, `unsupported_audio`, `invalid_transfer_destination`, `invalid_text`, `text_too_long`, `say_queue_full`, `tts_failed`. |
 | `pong` | `at` | The answer to your `ping`. |
 | `session.end` | `reason`, `durationSecs`, `sayChars`, `sayCount`, `at` | The last frame. The socket closes right after. |
@@ -83,7 +84,7 @@ CallNode connects once per call with these request headers:
 | `say` | `text` (1000 characters at most), `id` (optional) | Speak text to the caller in the voice set on the number. |
 | `audio.out` | `data { audioDataType, sampleRate, audioData }`, `id` (optional) | Play your own audio. `audioDataType` is `raw`, `wav`, `mp3` or `ogg`. `audioData` is base64, up to 2 MB per frame. |
 | `clear` | | Stop playback and drop everything queued, queued `say` frames included. Use it to interrupt yourself. Caller interruptions are handled for you. |
-| `transfer` | `to` (E.164 or a `sip:` URI) | Hand the caller to a phone number or a SIP endpoint. Same checks and billing as a webhook transfer. You receive `transfer.pending`, then `session.end`. |
+| `transfer` | `to` (E.164 or a `sip:` URI) | Hand the caller to a phone number or a SIP endpoint. Same checks and billing as a webhook transfer. You receive `transfer.pending`. If the transfer is refused or not answered (it rings for about 45 seconds at most) you receive `transfer.failed` and have the caller again. If the other side answers, the socket stays open and `session.end` follows when the call ends. |
 | `hangup` | `drainMs` (optional, default 1500) | End the call once queued `say` frames have played, plus `drainMs` for any `audio.out` still playing. |
 | `metadata` | `data` (object) | Merge into the call's metadata, which appears in call records and status webhooks. |
 | `ping` | | Answered with `pong`. A standard WebSocket ping works too. |
@@ -117,7 +118,7 @@ A `say` frame is rendered by CallNode in the voice chosen on the number and play
 
 - **Interruptions.** A final transcript or a keypress while your audio is playing or queued stops it and sends `playback.interrupted`. What the caller said still arrives as transcripts and a `turn`.
 - **Fallback.** If the connection fails or is refused, or the socket closes before the call ends, the number's webhook takes over from the greeting. With no webhook the caller hears a busy tone and the call ends with the reason `realtime_unavailable` or `realtime_lost`.
-- **Transfers** pass the same checks as webhook transfers and are billed the same way. A `sip:` destination is billed as SIP egress.
+- **Transfers** pass the same checks as webhook transfers and are billed the same way. A `sip:` destination is billed as SIP egress. A transfer that is refused, busy, declined or not answered brings the caller back to you with `transfer.failed`. When the transferred party hangs up, the call ends.
 - **One socket per call**, opened by CallNode. There is no shared control socket. Use the HTTP API for anything outside a live call.
 - **Where it works.** Inbound calls, outbound calls and Web Voice. Not on calls a number delivers straight to a SIP address.
 - **Acknowledgment phrases** do not apply. Your server decides when to speak: send a `say` as soon as the `turn` arrives.

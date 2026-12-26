@@ -201,7 +201,7 @@ Transfer after a hand-off line:
 }
 ```
 
-- The transfer runs through the same checks as placing a call. A blocked transfer leaves the caller with your agent.
+- The transfer runs through the same checks as placing a call. A blocked transfer leaves the caller with your agent. So does one that is busy, declined or not answered: it rings for about 45 seconds at most, then the next thing the caller says arrives as a normal turn. No event tells the webhook that the transfer failed.
 - A `sip:` destination must be a public host. It is checked when the transfer is placed. If it points at a private address or does not resolve, the transfer is not placed and the caller stays with your agent. A SIP redirect (a `3xx` answer) is not followed.
 - A SIP transfer leg is billed at the plan's SIP egress rate and has no fallback to the phone network. The endpoint must accept traffic from `198.27.122.194` and `192.95.44.47`.
 - A number that delivers its calls straight to a SIP address never runs this webhook. Move such a caller with `POST /api/v1/calls/:callId/transfer` (see [calls.md](calls.md#transfer-a-live-call)).
