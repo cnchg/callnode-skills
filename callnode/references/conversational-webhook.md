@@ -338,7 +338,7 @@ In this example the greeting request was answered `401`, so it was not tried aga
 | `attempts` | Attempts made, over all requests. |
 | `truncated` | `true` when `entries` does not hold every attempt. A call keeps its first 200, and entries are removed after 90 days. |
 | `entries[].at` | When the attempt was sent (UTC). |
-| `entries[].event` | `call_started`, `user_speech` or `user_dtmf`. A `transfer_failed` request is listed as `other`. |
+| `entries[].event` | `call_started`, `user_speech`, `user_dtmf` or `transfer_failed`. |
 | `entries[].request` | The number of the request on this call, from 1. The attempts of one request share it. |
 | `entries[].attempt` | 1, 2 or 3. |
 | `entries[].result` | See the next table. |
